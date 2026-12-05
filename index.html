@@ -4954,21 +4954,68 @@
           .map(m=>({val:String(m.Nama_Mapel||''),label:String(m.Nama_Mapel||'')}))
           .filter(m=>m.val);
 
-        let opsiMapel = '<option value="">-- Pilih Mata Pelajaran --</option>';
+        // Dropdown Intrakurikuler hanya boleh berisi mata pelajaran dari
+        // MasterMapel aktif. Nama kegiatan Ekstrakurikuler yang mungkin ikut
+        // tercantum pada Kelas_Diampu/Pemetaan tidak boleh menjadi mapel.
+        const normMapelFilter = value => String(value || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+        const aliasMapelFilter = value => {
+          const key = normMapelFilter(value);
+          const alias = {
+            ips: 'ilmupengetahuansosial',
+            ilmupengetahuansosialips: 'ilmupengetahuansosial',
+            ipa: 'ilmupengetahuanalam',
+            pjok: 'pendidikanjasmaniolahragadankesehatan',
+            pendidikanjasmaniolahragadankesehatanpjok: 'pendidikanjasmaniolahragadankesehatan',
+            pancasila: 'pendidikanpancasila',
+            mulok: 'muatanlokal'
+          };
+          return alias[key] || key;
+        };
+        const mapelSetaraFilter = (a, b) => {
+          const x = aliasMapelFilter(a), y = aliasMapelFilter(b);
+          return !!x && !!y && x === y;
+        };
+        const masterMapelIntra = standarMapel.filter(m =>
+          !/^ekstrakurikuler\b/i.test(String(m.val || '').trim())
+        );
+
+        let mapelPilihan = masterMapelIntra;
+        const mapelPenugasanGuru = getMapelDiampuGuru();
+
         if (role === 'guru') {
-          getMapelDiampuGuru().forEach(m => {
-            opsiMapel += `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`;
-          });
+          // Untuk Guru, penugasan Mapel & Kelas yang dibuat Admin menjadi
+          // batas utama. Namun nama penugasan harus cocok dengan MasterMapel.
+          // Ini mencegah nama ekskul/raw text lain masuk ke dropdown mapel.
+          mapelPilihan = masterMapelIntra.filter(m =>
+            mapelPenugasanGuru.some(tugas => mapelSetaraFilter(tugas, m.val))
+          );
         } else if (role !== 'admin') {
-          const me = state.db.users.find(u => u.Username === state.user.username);
-          if (me && me.Mapel_Diampu && String(me.Mapel_Diampu).trim() !== '') {
-             String(me.Mapel_Diampu).split(',').map(s => s.trim()).filter(m => Boolean(m) && normPenugasan(m)!=='pendidikanagamadanbudipekerti').forEach(m => {
-                let found = standarMapel.find(sm => sm.val.toLowerCase() === m.toLowerCase() || sm.label.toLowerCase() === m.toLowerCase() || sm.val.includes(m));
-                opsiMapel += `<option value="${escapeHtml(found ? found.val : m)}">${escapeHtml(found ? found.label : m)}</option>`;
-             });
-          } else standarMapel.forEach(m => opsiMapel += `<option value="${m.val}">${m.label}</option>`);
-        } else {
-          standarMapel.forEach(m => opsiMapel += `<option value="${m.val}">${m.label}</option>`);
+          // Pertahankan aturan Mapel_Diampu untuk peran non-admin selain Guru,
+          // tetapi tampilkan hanya nama yang benar-benar ada di MasterMapel.
+          const me = (state.db.users || []).find(u =>
+            String(u.Username || '').trim() === String(state.user.username || '').trim()
+          );
+          const rawMapel = String(me && me.Mapel_Diampu || '').trim();
+          if (rawMapel) {
+            const rawNorm = normMapelFilter(rawMapel);
+            const punyaAlias = (alias, canonical) => {
+              const re = new RegExp('(^|[^a-z0-9])' + alias + '([^a-z0-9]|$)', 'i');
+              return re.test(rawMapel) && aliasMapelFilter(canonical) === aliasMapelFilter(alias);
+            };
+            mapelPilihan = masterMapelIntra.filter(m => {
+              const key = normMapelFilter(m.val);
+              if (key && rawNorm.includes(key)) return true;
+              if (mapelPenugasanGuru.some(tugas => mapelSetaraFilter(tugas, m.val))) return true;
+              if (mapelSetaraFilter(m.val, 'Ilmu Pengetahuan Sosial') && punyaAlias('IPS', m.val)) return true;
+              if (mapelSetaraFilter(m.val, 'Ilmu Pengetahuan Alam') && punyaAlias('IPA', m.val)) return true;
+              if (mapelSetaraFilter(m.val, 'Pendidikan Jasmani, Olahraga, dan Kesehatan') && punyaAlias('PJOK', m.val)) return true;
+              return false;
+            });
+          } else if (mapelPenugasanGuru.length) {
+            mapelPilihan = masterMapelIntra.filter(m =>
+              mapelPenugasanGuru.some(tugas => mapelSetaraFilter(tugas, m.val))
+            );
+          }
         }
 
         const pemetaanIntraAktif = (state.db.pemetaanIntra || []).filter(x =>
@@ -4984,19 +5031,25 @@
               .filter(Boolean)
           )];
 
-          // Admin melihat seluruh mapel yang dipetakan.
-          // Akun non-admin hanya melihat mapel yang tercantum dalam penugasan
-          // Mapel_Diampu/Kelas_Diampu miliknya, agar daftar pemetaan tidak
-          // menimpa pembatasan mapel guru yang sudah dibuat sebelumnya.
+          // Pemetaan juga harus cocok dengan MasterMapel aktif. Jangan pernah
+          // menambahkan nama mentah pemetaan yang bukan mata pelajaran resmi.
+          const mapelTerpetakanValid = masterMapelIntra.filter(m =>
+            mapelTerpetakan.some(nama => mapelSetaraFilter(m.val, nama))
+          );
           const mapelDiizinkan = role === 'admin'
-            ? mapelTerpetakan
-            : mapelTerpetakan.filter(m =>
-                getMapelDiampuGuru().some(tugas => mapelSama(tugas, m))
+            ? mapelTerpetakanValid
+            : mapelTerpetakanValid.filter(m =>
+                mapelPilihan.some(tugas => mapelSetaraFilter(tugas.val, m.val))
               );
 
-          opsiMapel = '<option value="">-- Pilih Mata Pelajaran --</option>' +
-            mapelDiizinkan.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+          // Jika ada irisan yang valid, tampilkan sesuai pemetaan. Jika pemetaan
+          // berisi nama non-mapel saja, jangan mengganti daftar tugas guru.
+          if (mapelDiizinkan.length) mapelPilihan = mapelDiizinkan;
         }
+
+        let opsiMapel = mapelPilihan.length
+          ? '<option value="">-- Pilih Mata Pelajaran --</option>' + mapelPilihan.map(m => `<option value="${escapeHtml(m.val)}">${escapeHtml(m.label)}</option>`).join('')
+          : '<option value="">Belum ada penugasan mapel intrakurikuler dari Admin</option>'; 
 
         rows = siswaBolehDinilai.map((s, i) => `
         <tr class="border-b border-slate-200 hover:bg-slate-50 tr-nilai-siswa" data-nisn="${s.NISN}" data-kelas="${s.ID_Kelas}">
