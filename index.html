@@ -6186,6 +6186,28 @@ function renderCatatan(container) {
           </div>
         </div>
 
+        <!-- PANEL KOREKSI ROLLOVER YANG TERLEWAT -->
+        <div class="bg-white rounded-2xl shadow-sm border border-blue-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
+          <div class="flex items-center gap-3 mb-5 border-b border-slate-100 pb-4">
+            <div class="bg-blue-100 p-2.5 rounded-xl text-blue-700"><i class="fas fa-wrench text-xl"></i></div>
+            <h2 class="text-xl font-extrabold text-slate-800">Koreksi Kenaikan Kelas VII/VIII yang Terlewat</h2>
+          </div>
+          <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 text-sm text-blue-900 mb-5">
+            Gunakan panel ini hanya apabila rollover sebelumnya sudah berhasil mengubah Tahun Ajaran ke semester Ganjil, tetapi siswa kelas VII/VIII yang memiliki keputusan <b>Naik Kelas</b> masih berada di kelas lama. Sistem hanya memproses siswa yang belum tercatat pada RiwayatRollover. Tahun ajaran aktif dan data kelas IX/Lulus tidak diubah.
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1.5">Tahun Ajaran Lama (semester Genap)</label>
+              <input id="input-ta-lama-koreksi" type="text" placeholder="Contoh: 2025/2026" class="w-full border border-slate-300 px-3 py-2.5 rounded-lg">
+            </div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1.5">Tahun Ajaran Baru (sudah aktif)</label>
+              <input id="input-ta-baru-koreksi" type="text" placeholder="Contoh: 2026/2027" class="w-full border border-slate-300 px-3 py-2.5 rounded-lg">
+            </div>
+          </div>
+          <button type="button" onclick="perbaikiRolloverTerlewatUI()" class="mt-4 bg-blue-700 text-white font-bold px-6 py-2.5 rounded-lg hover:bg-blue-800 shadow-md">
+            <i class="fas fa-wrench mr-2"></i>Perbaiki Siswa VII/VIII yang Terlewat
+          </button>
+        </div>
+
         <!-- PANEL PEMULIHAN ROLLOVER -->
         <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
           <div class="flex items-center gap-3 mb-5 border-b border-slate-100 pb-4">
@@ -7764,6 +7786,24 @@ function renderCatatan(container) {
       }).prosesRolloverKenaikan(state.filter.ta, taBaru);
     }
 
+    async function perbaikiRolloverTerlewatUI() {
+      const taLama = String(document.getElementById('input-ta-lama-koreksi')?.value || '').trim();
+      const taBaru = String(document.getElementById('input-ta-baru-koreksi')?.value || '').trim();
+      if (!taLama || !taBaru) return showToast('Tahun ajaran lama dan baru wajib diisi.', true);
+      if (taLama === taBaru) return showToast('Tahun ajaran lama dan baru harus berbeda.', true);
+      const pesan = 'Koreksi hanya akan memindahkan siswa kelas VII/VIII yang memiliki keputusan Naik Kelas pada '+taLama+' Semester Genap, belum tercatat pada RiwayatRollover, dan kelas tujuannya tersedia di master Kelas. Tahun ajaran aktif tidak diubah. Lanjutkan?';
+      if (!await appConfirm(pesan,{title:'Konfirmasi Koreksi Rollover',danger:true})) return;
+      showLoading(true, 'Memeriksa dan memperbaiki siswa kelas VII/VIII...');
+      google.script.run.withSuccessHandler(res => {
+        showLoading(false);
+        showToast((res && res.message) || 'Proses koreksi selesai.', !(res && res.success));
+        if (res && res.success) setTimeout(() => fetchData(true), 1200);
+      }).withFailureHandler(err => {
+        showLoading(false);
+        showToast('Koreksi rollover gagal: ' + ((err && err.message) || 'Kesalahan server.'), true);
+      }).perbaikiRolloverTerlewat(taLama, taBaru);
+    }
+
     async function prosesArsipData() {
       const taArsip = document.getElementById('input-ta-arsip').value.trim();
       if(!taArsip) return showToast("Tahun Ajaran yang akan diarsipkan harus diisi!", true);
@@ -7798,7 +7838,10 @@ function renderCatatan(container) {
           return;
         }
         if(!res.data || res.data.length === 0) {
-          content.innerHTML = `<div class="text-slate-400 font-medium italic py-8">Belum ada jejak riwayat akademik untuk siswa ini. Periksa apakah data tahun ajaran lama sudah masuk ke Arsip_NilaiIntra.</div>`;
+          const diagnostik = res.diagnostik
+            ? `<div class="mt-3 text-left text-xs leading-6 text-slate-600 bg-amber-50 border border-amber-200 rounded-xl p-4"><b class="block text-amber-800 mb-1">Hasil pemeriksaan arsip</b>${escapeHtml(res.diagnostik)}</div>`
+            : '';
+          content.innerHTML = `<div class="text-slate-500 font-medium py-5">Belum ada data riwayat nilai yang dapat dibaca untuk siswa ini.</div>${diagnostik}`;
           return;
         }
         const histori = res.data;
