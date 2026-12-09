@@ -235,10 +235,23 @@
         word-break: normal !important;
       }
 
-      /* Jarak 15px setelah header identitas pada SETIAP halaman cetak.
-         Karena thead diulang browser pada halaman lanjutan, padding ini ikut diulang. */
-      #print-area.raport-repeat-print .raport-print-shell-head > tr > td {
-        padding: 0 0 15px 0 !important;
+      /* Jarak kop ke isi rapor dibuat melalui baris spacer khusus di dalam THEAD.
+         Baris ini ikut diulang browser pada setiap halaman lanjutan. */
+      #print-area.raport-repeat-print .raport-print-shell-head > tr:not(.raport-print-shell-gap) > td {
+        padding-bottom: 0 !important;
+      }
+      #print-area.raport-repeat-print .raport-print-shell-head > tr.raport-print-shell-gap {
+        height: 15px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      #print-area.raport-repeat-print .raport-print-shell-head > tr.raport-print-shell-gap > td {
+        height: 15px !important;
+        min-height: 15px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        font-size: 1px !important;
+        line-height: 15px !important;
       }
 
       /* Pertahankan jarak halaman pertama tetap 15px:
@@ -478,6 +491,20 @@
 
       #print-area.raport-repeat-print .raport-print-shell-head {
         display: table-header-group !important;
+      }
+
+      /* Spacer kop 15px: ikut dicetak ulang bersama THEAD di setiap halaman. */
+      #print-area.raport-repeat-print .raport-print-shell-head > tr.raport-print-shell-gap {
+        display: table-row !important;
+        height: 15px !important;
+      }
+      #print-area.raport-repeat-print .raport-print-shell-head > tr.raport-print-shell-gap > td {
+        display: table-cell !important;
+        height: 15px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        line-height: 15px !important;
+        font-size: 1px !important;
       }
 
       #print-area.raport-repeat-print .raport-print-shell-body {
@@ -7769,6 +7796,7 @@ function renderCatatan(container) {
           </table>
         </div>
             </td></tr>
+            <tr class="raport-print-shell-gap"><td style="border:0; padding:0; height:15px; line-height:15px; font-size:1px;">&nbsp;</td></tr>
           </thead>
           <tbody class="raport-print-shell-body">
             <tr><td style="border:0; padding:0; vertical-align:top;">
