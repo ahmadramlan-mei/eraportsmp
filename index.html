@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>E-Raport Kurikulum Merdeka</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1851,6 +1851,76 @@
       #content-area .admin-monitor-table tbody td:nth-child(7) button { width: 100%; }
       #content-area .admin-settings-card h2,
       #content-area .admin-archive-shell h2 { font-size: 17px; }
+    }
+
+
+    /* ============================================================
+       ANDROID / MOBILE VIEWPORT & SAFE-AREA FIX
+       Menjaga area gulir dan elemen paling bawah tetap dapat diakses
+       di atas bilah navigasi sistem Android.
+       ============================================================ */
+    @media screen and (max-width: 767.98px) {
+      html,
+      body {
+        width: 100%;
+        min-height: 100%;
+        overscroll-behavior-y: none;
+      }
+
+      #main-app.app-shell {
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      #main-app > .app-main,
+      #main-app main.app-main {
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
+        flex: 1 1 0% !important;
+      }
+
+      #main-app #content-area.app-content {
+        min-height: 0 !important;
+        max-height: 100% !important;
+        flex: 1 1 0% !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+        scroll-padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)) !important;
+        box-sizing: border-box !important;
+      }
+
+      #sidebar.app-sidebar {
+        box-sizing: border-box !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+
+      #sidebar .app-sidebar-nav {
+        min-height: 0;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      }
+
+      #sidebar > div:last-child {
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      }
+
+      #toast {
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      #modal-siswa {
+        padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      #modal-siswa > div {
+        max-height: calc(100dvh - 16px - env(safe-area-inset-bottom, 0px)) !important;
+      }
     }
 
   </style>
