@@ -1895,21 +1895,6 @@
         box-sizing: border-box !important;
       }
 
-      #sidebar.app-sidebar {
-        box-sizing: border-box !important;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-
-      #sidebar .app-sidebar-nav {
-        min-height: 0;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
-      }
-
-      #sidebar > div:last-child {
-        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-      }
-
       #toast {
         bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
       }
@@ -1923,39 +1908,32 @@
       }
     }
 
-    /* FALLBACK ANDROID NAVIGATION BAR CLEARANCE */
+    /* ANDROID: PERBAIKAN KHUSUS AREA KONTEN KANAN */
     /*
-      Fallback untuk perangkat Android dengan navigasi sistem yang menimpa
-      viewport browser (terutama tablet dalam orientasi landscape).
-      Area aplikasi sengaja dihentikan sebelum bilah navigasi bawah.
+      Sidebar kiri sengaja tidak disentuh karena posisi dan scroll menunya
+      sudah stabil. Ruang navigasi Android disediakan hanya pada kolom kanan.
     */
     @media screen and (pointer: coarse) {
-      #main-app.app-shell {
+      #main-app > main.app-main {
         height: calc(100dvh - 40px) !important;
         max-height: calc(100dvh - 40px) !important;
         min-height: 0 !important;
+        flex: 1 1 0% !important;
+        overflow: hidden !important;
         box-sizing: border-box !important;
       }
 
-      #main-app > .app-main,
-      #main-app main.app-main {
-        height: 100% !important;
-        max-height: 100% !important;
+      #main-app > main.app-main > #content-area.app-content {
+        height: auto !important;
         min-height: 0 !important;
-        overflow: hidden !important;
-      }
-
-      #main-app #content-area.app-content {
-        min-height: 0 !important;
-        max-height: 100% !important;
+        max-height: none !important;
+        flex: 1 1 0% !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
         padding-bottom: max(48px, calc(36px + env(safe-area-inset-bottom, 0px))) !important;
         scroll-padding-bottom: max(48px, calc(36px + env(safe-area-inset-bottom, 0px)));
-        -webkit-overflow-scrolling: touch;
-      }
-
-      #sidebar.app-sidebar {
-        height: calc(100dvh - 40px) !important;
-        max-height: calc(100dvh - 40px) !important;
         box-sizing: border-box !important;
       }
     }
