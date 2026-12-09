@@ -1923,6 +1923,43 @@
       }
     }
 
+    /* FALLBACK ANDROID NAVIGATION BAR CLEARANCE */
+    /*
+      Fallback untuk perangkat Android dengan navigasi sistem yang menimpa
+      viewport browser (terutama tablet dalam orientasi landscape).
+      Area aplikasi sengaja dihentikan sebelum bilah navigasi bawah.
+    */
+    @media screen and (pointer: coarse) {
+      #main-app.app-shell {
+        height: calc(100dvh - 40px) !important;
+        max-height: calc(100dvh - 40px) !important;
+        min-height: 0 !important;
+        box-sizing: border-box !important;
+      }
+
+      #main-app > .app-main,
+      #main-app main.app-main {
+        height: 100% !important;
+        max-height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+
+      #main-app #content-area.app-content {
+        min-height: 0 !important;
+        max-height: 100% !important;
+        padding-bottom: max(48px, calc(36px + env(safe-area-inset-bottom, 0px))) !important;
+        scroll-padding-bottom: max(48px, calc(36px + env(safe-area-inset-bottom, 0px)));
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #sidebar.app-sidebar {
+        height: calc(100dvh - 40px) !important;
+        max-height: calc(100dvh - 40px) !important;
+        box-sizing: border-box !important;
+      }
+    }
+
   </style>
 </head>
 <body class="app-body bg-slate-50 text-slate-800 font-sans antialiased">
