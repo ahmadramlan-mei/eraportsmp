@@ -102,6 +102,24 @@
         word-break: normal !important;
       }
 
+      /* Jarak antarbagiannya diseragamkan: 12px dari akhir tabel ke judul bagian berikutnya.
+         Margin bawah tabel dinetralkan agar tidak bertumpuk dengan margin judul. */
+      #print-area.raport-repeat-print .raport-table {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+      }
+      #print-area.raport-repeat-print .raport-section-title {
+        display: block !important;
+        margin: 12px 0 8px 0 !important;
+        padding: 0 !important;
+        line-height: 1.2 !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      #print-area.raport-repeat-print .raport-section-title-first {
+        margin-top: 0 !important;
+      }
+
       #print-area .raport-table thead th:nth-child(1),
       #print-area .raport-table thead th:nth-child(2),
       #print-area .raport-table thead th:nth-child(4) {
@@ -7805,7 +7823,7 @@ function renderCatatan(container) {
             <img src="${logoUrl}" alt="" style="width:92mm; height:92mm; object-fit:contain; display:block;" onerror="this.style.display='none';">
           </div>
           <div style="position:relative; z-index:1;">
-          <h3 style="font-size: 11pt; font-weight: bold; margin: 15px 0 8px 0;">A. NILAI AKADEMIK (INTRAKURIKULER)</h3>
+          <h3 class="raport-section-title raport-section-title-first" style="font-size: 11pt; font-weight: bold;">A. NILAI AKADEMIK (INTRAKURIKULER)</h3>
           <table class="raport-table">
             <thead>
               <tr>
@@ -7846,7 +7864,7 @@ function renderCatatan(container) {
           </table>
 
           <div style="page-break-inside: avoid;">
-            <h3 style="font-size: 11pt; font-weight: bold; margin: 15px 0 8px 0;">B. KOKURIKULER</h3>
+            <h3 class="raport-section-title" style="font-size: 11pt; font-weight: bold;">B. KOKURIKULER</h3>
             <table class="raport-table">
               <thead>
                 <tr>
@@ -7875,7 +7893,7 @@ function renderCatatan(container) {
           </div>
 
           <div style="page-break-inside: avoid;">
-            <h3 style="font-size: 11pt; font-weight: bold; margin: 15px 0 8px 0;">C. EKSTRAKURIKULER</h3>
+            <h3 class="raport-section-title" style="font-size: 11pt; font-weight: bold;">C. EKSTRAKURIKULER</h3>
             <table class="raport-table">
               <thead>
                 <tr>
@@ -7898,7 +7916,7 @@ function renderCatatan(container) {
 
           <div style="display: flex; justify-content: space-between; gap: 10px; page-break-inside: avoid; margin-bottom: 20px;">
             <div style="flex: 1; min-width: 0;">
-              <h3 style="font-size: 11pt; font-weight: bold; margin: 15px 0 8px 0;">D. KETIDAKHADIRAN</h3>
+              <h3 class="raport-section-title" style="font-size: 11pt; font-weight: bold;">D. KETIDAKHADIRAN</h3>
               <table style="width: 100%; border-collapse: collapse; font-size: 11pt;">
                 <tr><td style="border: 1px solid black; padding: 8px; width: 60%;">Sakit</td><td style="border: 1px solid black; padding: 8px; width: 40%; text-align:center;">${sakit} hari</td></tr>
                 <tr><td style="border: 1px solid black; padding: 8px;">Izin</td><td style="border: 1px solid black; padding: 8px; text-align:center;">${izin} hari</td></tr>
@@ -7906,7 +7924,7 @@ function renderCatatan(container) {
               </table>
             </div>
             <div style="flex: 1; min-width: 0;">
-              <h3 style="font-size: 11pt; font-weight: bold; margin: 15px 0 8px 0;">E. CATATAN WALI KELAS</h3>
+              <h3 class="raport-section-title" style="font-size: 11pt; font-weight: bold;">E. CATATAN WALI KELAS</h3>
               <div style="border: 1px solid black; padding: 10px; min-height: 95px; box-sizing: border-box; text-align:justify; font-style:italic;">
                 ${catatan.Catatan ? `"${catatan.Catatan}"` : 'Belum ada catatan'}
               </div>
@@ -7914,7 +7932,7 @@ function renderCatatan(container) {
           </div>
 
           <div style="page-break-inside: avoid; margin-bottom: 20px;">
-            <h3 style="font-size: 11pt; font-weight: bold; margin: 0 0 8px 0;">F. TANGGAPAN ORANG TUA / WALI</h3>
+            <h3 class="raport-section-title" style="font-size: 11pt; font-weight: bold;">F. TANGGAPAN ORANG TUA / WALI</h3>
             <div style="border: 1px solid black; min-height: 80px;"></div>
           </div>
 
