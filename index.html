@@ -7966,17 +7966,27 @@ function renderCatatan(container) {
             <span style="font-weight: bold; font-size: 12pt;">${catatan.Kenaikan_Kelas || '...................................................'}</span>
           </div>` : ''}
 
-          <table style="width: 100%; margin-top: 40px; page-break-inside: avoid; text-align: center; border: none; font-size: 11pt;">
-            <tr>
-              <td style="width: 33%; padding-bottom: 80px; vertical-align: top;">Mengetahui,<br>Orang Tua/Wali</td>
-              <td style="width: 33%; padding-bottom: 80px; vertical-align: top;">Mengetahui,<br>Kepala Sekolah</td>
-              <td style="width: 33%; padding-bottom: 80px; vertical-align: top;">${tglRaport}<br>Wali Kelas</td>
-            </tr>
-            <tr>
-              <td style="vertical-align: bottom;"><b>........................................</b></td>
-              <td style="vertical-align: bottom;"><b><u>${p.Kepala_Sekolah || '.......................'}</u></b><br>${nipKepsek}</td>
-              <td style="vertical-align: bottom;"><b><u>${namaWaliLengkap}</u></b><br>${nipWali}</td>
-            </tr>
+          <table class="raport-signature-layout" style="width: 100%; table-layout: fixed; margin-top: 40px; page-break-inside: avoid; break-inside: avoid; text-align: center; border: none; font-size: 11pt; border-collapse: collapse;">
+            <colgroup>
+              <col style="width: 50%;">
+              <col style="width: 50%;">
+            </colgroup>
+            <tbody>
+              <tr>
+                <td style="padding: 0 8px 65px; text-align: center; vertical-align: top;">Mengetahui,<br>Orang Tua/Wali</td>
+                <td style="padding: 0 8px 65px; text-align: center; vertical-align: top;">${tglRaport}<br>Wali Kelas</td>
+              </tr>
+              <tr>
+                <td style="padding: 0 8px; text-align: center; vertical-align: top;"><span style="display: inline-block; width: 190px; max-width: 100%; border-bottom: 1px solid #000; height: 1px;"></span></td>
+                <td style="padding: 0 8px; text-align: center; vertical-align: top;"><b><u>${namaWaliLengkap}</u></b><br>${nipWali}</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding: 38px 8px 65px; text-align: center; vertical-align: top;">Mengetahui,<br>Kepala Sekolah</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding: 0 8px; text-align: center; vertical-align: top;"><b><u>${p.Kepala_Sekolah || '.......................'}</u></b><br>${nipKepsek}</td>
+              </tr>
+            </tbody>
           </table>
           </div>
         </div>
