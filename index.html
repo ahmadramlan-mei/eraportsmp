@@ -3234,9 +3234,6 @@
       const isAdmin = role === 'admin';
       const isWali = role === 'wali kelas';
 
-      // Perhitungan progres mapel mempertahankan rumus yang sudah digunakan
-      // pada dashboard versi sebelumnya agar tidak mengubah makna data lama.
-      const standardMapelCount = 12;
       const sesuaiPeriode = item =>
         (item.Tahun_Ajaran == state.filter.ta || !item.Tahun_Ajaran) &&
         (item.Semester == state.filter.sm || !item.Semester);
@@ -3244,15 +3241,40 @@
       const kokoAktif = (Array.isArray(db.nilaiKoko) ? db.nilaiKoko : []).filter(sesuaiPeriode);
       const ekstraAktif = (Array.isArray(db.nilaiEkstra) ? db.nilaiEkstra : []).filter(sesuaiPeriode);
       const kehadiranAktif = (Array.isArray(db.kehadiran) ? db.kehadiran : []).filter(sesuaiPeriode);
-      const uniqueMapel = [...new Set(nilaiAktif.map(n => String(n.Mata_Pelajaran || '').trim()).filter(Boolean))];
-      const filledMapelCount = uniqueMapel.length;
-      const percentage = Math.min(100, Math.max(0, Math.round((filledMapelCount / standardMapelCount) * 100)));
       const siswa = Array.isArray(db.siswa) ? db.siswa : [];
       const kelas = Array.isArray(db.kelas) ? db.kelas : [];
       const masterMapel = Array.isArray(db.masterMapel) ? db.masterMapel : null;
       const masterMapelAktif = masterMapel
-        ? masterMapel.filter(x => String(x.Status || 'Aktif').toLowerCase() === 'aktif')
+        ? masterMapel.filter(x => String(x.Status || 'Aktif').trim().toLowerCase() === 'aktif')
         : [];
+
+      // Dashboard menghitung mapel berdasarkan MasterMapel aktif.
+      // Semua varian mapel Pendidikan Agama digabung menjadi satu kelompok,
+      // tetapi data agama masing-masing tetap tersimpan dan dinilai terpisah.
+      const kunciMapelDashboard = nama => {
+        const teks = String(nama || '').trim();
+        if (!teks) return '';
+        const normal = teks.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (agamaUntukMapelFront(teks) || normal.startsWith('pendidikanagama')) {
+          return '__mapel_agama__';
+        }
+        return normal;
+      };
+      const kunciMapelAktif = new Set(
+        masterMapelAktif
+          .map(m => kunciMapelDashboard(m.Nama_Mapel))
+          .filter(Boolean)
+      );
+      const standardMapelCount = masterMapel ? kunciMapelAktif.size : 0;
+      const mapelTerisiAktif = new Set(
+        nilaiAktif
+          .map(n => kunciMapelDashboard(n.Mata_Pelajaran))
+          .filter(kunci => !!kunci && kunciMapelAktif.has(kunci))
+      );
+      const filledMapelCount = mapelTerisiAktif.size;
+      const percentage = standardMapelCount
+        ? Math.min(100, Math.max(0, Math.round((filledMapelCount / standardMapelCount) * 100)))
+        : 0;
 
       const safeDisplay = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -3290,7 +3312,7 @@
       const metrics = [
         { label: 'Total Siswa', value: formatAngka(siswa.length), detail: 'Data peserta didik', icon: 'fa-users', tone: 'blue' },
         { label: 'Total Kelas', value: formatAngka(kelas.length), detail: 'Kelas terdaftar', icon: 'fa-chalkboard', tone: 'indigo' },
-        { label: 'Mata Pelajaran', value: masterMapel ? formatAngka(masterMapelAktif.length) : '—', detail: masterMapel ? 'Mapel berstatus aktif' : 'Data master belum tersedia', icon: 'fa-book-open', tone: 'sky' }
+        { label: 'Mata Pelajaran', value: masterMapel ? formatAngka(standardMapelCount) : '—', detail: masterMapel ? 'Mapel aktif (agama dihitung satu)' : 'Data master belum tersedia', icon: 'fa-book-open', tone: 'sky' }
       ];
 
       const metricHtml = metrics.map(item => `
