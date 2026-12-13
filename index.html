@@ -384,43 +384,26 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Glassmorphism khusus halaman login */
-    .glass {
-      background: rgba(255, 255, 255, 0.14);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid rgba(255,255,255,.32);
-      box-shadow: 0 24px 80px rgba(2, 12, 40, .34), inset 0 1px 0 rgba(255,255,255,.28);
-    }
-    #login-screen {
-      isolation: isolate;
-      background: radial-gradient(ellipse at 15% 15%, rgba(37,99,235,.45), transparent 42%),
-                  radial-gradient(ellipse at 85% 80%, rgba(124,58,237,.38), transparent 42%),
-                  linear-gradient(135deg, #07152f 0%, #102b55 48%, #111b3e 100%);
-    }
-    #login-screen::before, #login-screen::after {
-      content: ""; position: absolute; border-radius: 9999px; pointer-events: none; z-index: -1;
-      filter: blur(2px); animation: loginFloat 12s ease-in-out infinite alternate;
-    }
-    #login-screen::before { width: 340px; height: 340px; left: -90px; bottom: -110px; background: rgba(14,165,233,.22); }
-    #login-screen::after { width: 420px; height: 420px; right: -130px; top: -150px; background: rgba(139,92,246,.24); animation-delay: -5s; }
-    @keyframes loginFloat { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(24px,-20px,0) scale(1.08); } }
-    .login-orb { background: linear-gradient(135deg,rgba(96,165,250,.34),rgba(129,140,248,.18)); border:1px solid rgba(255,255,255,.35); box-shadow:0 12px 35px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35); }
-    .login-title { color:#fff; text-shadow:0 2px 18px rgba(0,0,0,.2); }
-    .login-subtitle { color:rgba(219,234,254,.96); }
-    .login-caption { color:rgba(203,213,225,.82); }
-    .login-label { color:rgba(239,246,255,.96); }
-    .login-field { background:rgba(8,20,45,.28)!important; border:1px solid rgba(219,234,254,.28)!important; color:#fff!important; box-shadow:inset 0 1px 3px rgba(0,0,0,.12); }
-    .login-field::placeholder { color:rgba(219,234,254,.55); }
-    .login-field:focus { background:rgba(8,20,45,.42)!important; border-color:rgba(147,197,253,.9)!important; box-shadow:0 0 0 4px rgba(96,165,250,.18)!important; }
-    .login-icon { color:rgba(191,219,254,.8); }
-    .login-submit { background:linear-gradient(110deg,#2563eb,#4f46e5 55%,#7c3aed); box-shadow:0 12px 28px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.25); }
-    .login-submit:hover { filter:brightness(1.1); box-shadow:0 16px 34px rgba(79,70,229,.42); }
-    #login-error { color:#fecaca!important; background:rgba(127,29,29,.28)!important; border-color:rgba(252,165,165,.3)!important; }
-    @media(max-width:640px) {
-      .glass { padding:1.65rem!important; border-radius:1.5rem!important; }
-      #login-screen { padding:1.1rem!important; }
-    }
+    /* Split layout login dengan background sekolah dari URL Pengaturan */
+    .login-split-shell{width:min(1180px,100%);min-height:min(720px,calc(100vh - 48px));display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);border:1px solid rgba(255,255,255,.22);border-radius:30px;overflow:hidden;background:rgba(7,19,43,.76);box-shadow:0 28px 90px rgba(0,0,0,.38);position:relative;z-index:2}
+    .login-visual{position:relative;min-height:620px;display:flex;align-items:flex-end;padding:clamp(28px,5vw,64px);background:linear-gradient(180deg,rgba(5,18,42,.08),rgba(5,18,42,.82)),linear-gradient(135deg,#123b70,#0b1d3b);background-size:cover;background-position:center;isolation:isolate}
+    .login-visual:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 18%,rgba(56,189,248,.28),transparent 36%),linear-gradient(135deg,rgba(8,27,57,.12),rgba(8,27,57,.18));z-index:-1}
+    .login-visual-content{max-width:560px;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+    .login-visual-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.13);backdrop-filter:blur(10px);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .login-visual-title{font-size:clamp(2rem,4vw,3.6rem);line-height:1.04;font-weight:900;letter-spacing:-.04em;margin:22px 0 14px}
+    .login-visual-desc{font-size:14px;line-height:1.8;color:rgba(239,246,255,.9);max-width:460px}
+    .login-visual-art{position:absolute;right:7%;top:8%;width:clamp(100px,16vw,190px);height:clamp(100px,16vw,190px);border:1px solid rgba(255,255,255,.24);border-radius:38% 62% 58% 42%;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(125,211,252,.06));backdrop-filter:blur(8px);transform:rotate(12deg);display:grid;place-items:center;color:rgba(255,255,255,.82);font-size:clamp(42px,7vw,76px);box-shadow:0 20px 55px rgba(0,0,0,.18)}
+    .login-form-panel{display:flex;align-items:center;justify-content:center;padding:clamp(26px,4vw,54px);background:linear-gradient(145deg,rgba(9,24,51,.97),rgba(15,34,69,.96));}
+    .login-form-inner{width:100%;max-width:390px}
+    .login-brand-mark{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;margin-bottom:25px;background:linear-gradient(145deg,rgba(96,165,250,.24),rgba(129,140,248,.12));border:1px solid rgba(255,255,255,.24);box-shadow:0 12px 30px rgba(0,0,0,.2);color:#fff}
+    .login-title{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.2)} .login-subtitle{color:rgba(219,234,254,.96)} .login-caption{color:rgba(203,213,225,.82)} .login-label{color:rgba(239,246,255,.96)}
+    .login-field{background:rgba(8,20,45,.48)!important;border:1px solid rgba(219,234,254,.28)!important;color:#fff!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}
+    .login-field::placeholder{color:rgba(219,234,254,.55)} .login-field:focus{background:rgba(8,20,45,.65)!important;border-color:rgba(147,197,253,.9)!important;box-shadow:0 0 0 4px rgba(96,165,250,.18)!important}
+    .login-icon{color:rgba(191,219,254,.8)} .login-submit{background:linear-gradient(110deg,#2563eb,#4f46e5 55%,#7c3aed);box-shadow:0 12px 28px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.25)} .login-submit:hover{filter:brightness(1.1);box-shadow:0 16px 34px rgba(79,70,229,.42)}
+    #login-error{color:#fecaca!important;background:rgba(127,29,29,.28)!important;border-color:rgba(252,165,165,.3)!important}
+    #login-screen{isolation:isolate;background:radial-gradient(ellipse at 15% 15%,rgba(37,99,235,.22),transparent 42%),linear-gradient(135deg,#07152f,#102b55 48%,#111b3e)}
+    @media(max-width:760px){#login-screen{padding:12px!important;align-items:stretch!important}.login-split-shell{grid-template-columns:1fr;min-height:0;border-radius:24px}.login-visual{min-height:235px;padding:25px}.login-visual-art{width:88px;height:88px;right:8%;top:12%;font-size:38px;border-radius:28px}.login-visual-title{font-size:1.8rem;margin:12px 0 8px}.login-visual-desc{font-size:12px;line-height:1.5;max-width:75%}.login-form-panel{padding:28px 24px 32px}.login-brand-mark{width:54px;height:54px;margin-bottom:18px}.login-form-inner{max-width:440px}}
+    @media(max-width:380px){.login-visual{min-height:205px}.login-visual-desc{max-width:78%}.login-form-panel{padding:24px 18px}}
 
 
     /* Dialog notifikasi aplikasi */
@@ -1982,41 +1965,42 @@
     </section>
   </div>
 
-  <!-- Login Screen -->
-  <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
-    <div class="absolute top-8 left-8 w-64 h-64 bg-cyan-400 rounded-full mix-blend-screen filter blur-3xl opacity-20 pointer-events-none"></div>
-    <div class="absolute bottom-0 right-8 w-80 h-80 bg-violet-500 rounded-full mix-blend-screen filter blur-3xl opacity-20 pointer-events-none"></div>
-
-    <div class="glass p-6 rounded-[2rem] w-full max-w-md relative z-10">
-      <div class="text-center mb-5">
-        <div class="login-orb text-white w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-5 transform rotate-3">
-          <i class="fas fa-shield-alt text-4xl -rotate-3"></i>
+  <!-- Login Screen: Split Layout -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
+    <div class="login-split-shell">
+      <section id="login-visual" class="login-visual" aria-label="Identitas sekolah">
+        <div class="login-visual-art" aria-hidden="true"><i class="fas fa-school"></i></div>
+        <div class="login-visual-content">
+          <div class="login-visual-kicker"><i class="fas fa-graduation-cap"></i> Portal Akademik Terpadu</div>
+          <h1 class="login-visual-title" id="login-school-title">SMP NEGERI 3 BUKIT RAYA</h1>
+          <p class="login-visual-desc">Membangun generasi berkarakter, berprestasi, dan siap menghadapi masa depan melalui pendidikan yang bermakna.</p>
+          <p class="text-xs font-semibold text-blue-100/75 mt-6 tracking-wide">KABUPATEN KATINGAN · KALIMANTAN TENGAH</p>
         </div>
-        <h1 class="login-title text-3xl font-extrabold tracking-tight">E-Raport KM V.2027</h1>
-        <p class="login-subtitle text-sm font-bold mt-2 uppercase tracking-wide">Aplikasi Raport Kurikulum Merdeka<br>SMP NEGERI 3 BUKIT RAYA</p>
-        <p class="login-caption text-xs font-medium mt-2">Sistem Penilaian Akademik Terpadu<br>Desain Ahmad Ramlan</p>
-      </div>
-      <form onsubmit="handleLogin(event)" class="space-y-5">
-        <div>
-          <label class="login-label block text-sm font-semibold mb-2">Username</label>
-          <div class="relative">
-            <i class="fas fa-user login-icon absolute left-4 top-3.5"></i>
-            <input type="text" id="username" required autocomplete="username" placeholder="Masukkan username" class="login-field w-full rounded-xl pl-11 pr-4 py-3 outline-none transition-all font-medium">
+      </section>
+      <section class="login-form-panel">
+        <div class="login-form-inner">
+          <div class="login-brand-mark"><i class="fas fa-shield-alt text-3xl"></i></div>
+          <div class="mb-7">
+            <p class="text-xs font-extrabold tracking-[.2em] uppercase text-blue-300 mb-2">Selamat Datang</p>
+            <h2 class="login-title text-3xl font-extrabold tracking-tight">E-Raport KM V.2027</h2>
+            <p class="login-subtitle text-sm font-bold mt-2">Aplikasi Raport Kurikulum Merdeka</p>
+            <p class="login-caption text-xs font-medium mt-2">Sistem Penilaian Akademik Terpadu · Desain Ahmad Ramlan</p>
           </div>
+          <form onsubmit="handleLogin(event)" class="space-y-5">
+            <div>
+              <label class="login-label block text-sm font-semibold mb-2">Username</label>
+              <div class="relative"><i class="fas fa-user login-icon absolute left-4 top-3.5"></i><input type="text" id="username" required autocomplete="username" placeholder="Masukkan username" class="login-field w-full rounded-xl pl-11 pr-4 py-3 outline-none transition-all font-medium"></div>
+            </div>
+            <div>
+              <label class="login-label block text-sm font-semibold mb-2">Password</label>
+              <div class="relative"><i class="fas fa-lock login-icon absolute left-4 top-3.5"></i><input type="password" id="password" required autocomplete="current-password" placeholder="Masukkan password" class="login-field w-full rounded-xl pl-11 pr-4 py-3 outline-none transition-all font-medium"></div>
+            </div>
+            <button type="submit" class="login-submit w-full text-white font-bold py-3.5 rounded-xl transition-all transform hover:-translate-y-0.5 active:translate-y-0"><i class="fas fa-right-to-bracket mr-2"></i>Masuk Aplikasi</button>
+            <p id="login-error" class="text-sm text-center hidden mt-3 py-2.5 rounded-lg border font-medium"></p>
+          </form>
+          <div class="mt-7 pt-4 border-t border-white/10 text-center"><p class="text-[10px] tracking-[.18em] uppercase text-blue-100/55">Aman · Terintegrasi · Mudah Digunakan</p></div>
         </div>
-        <div>
-          <label class="login-label block text-sm font-semibold mb-2">Password</label>
-          <div class="relative">
-            <i class="fas fa-lock login-icon absolute left-4 top-3.5"></i>
-            <input type="password" id="password" required autocomplete="current-password" placeholder="Masukkan password" class="login-field w-full rounded-xl pl-11 pr-4 py-3 outline-none transition-all font-medium">
-          </div>
-        </div>
-        <button type="submit" class="login-submit w-full text-white font-bold py-3.5 rounded-xl transition-all transform hover:-translate-y-0.5 active:translate-y-0"> <i class="fas fa-right-to-bracket mr-2"></i>Masuk Aplikasi</button>
-        <p id="login-error" class="text-sm text-center hidden mt-3 py-2.5 rounded-lg border font-medium"></p>
-      </form>
-      <div class="mt-4 pt-3 border-t border-white/15 text-center">
-        <p class="text-[10px] tracking-[.22em] uppercase text-blue-100/55">Portal Akademik Terpadu</p>
-      </div>
+      </section>
     </div>
   </div>
 
@@ -2542,6 +2526,28 @@
     function toggleSidebar() { 
       document.getElementById('sidebar').classList.toggle('-translate-x-full'); 
       document.getElementById('sidebar-overlay').classList.toggle('hidden'); 
+    }
+
+    function terapkanBackgroundLogin(url, namaSekolah) {
+      const panel = document.getElementById('login-visual');
+      const judul = document.getElementById('login-school-title');
+      if (judul && namaSekolah) judul.textContent = namaSekolah;
+      if (!panel) return;
+      const bersih = String(url || '').trim();
+      if (!bersih) { panel.style.backgroundImage = ''; return; }
+      // URL hanya diterapkan sebagai CSS image setelah validasi protokol HTTPS.
+      try {
+        const parsed = new URL(bersih);
+        if (parsed.protocol !== 'https:') return;
+        panel.style.backgroundImage = `linear-gradient(180deg,rgba(5,18,42,.08),rgba(5,18,42,.82)),url("${parsed.href.replace(/["\\\n\r]/g, '')}")`;
+      } catch (e) { console.warn('URL background login tidak valid.'); }
+    }
+
+    function muatBackgroundLogin() {
+      if (!(window.google && google.script && google.script.run)) return;
+      google.script.run.withSuccessHandler(res => {
+        if (res && res.success) terapkanBackgroundLogin(res.url || '', res.namaSekolah || '');
+      }).withFailureHandler(err => console.warn('Background login memakai tampilan bawaan:', err)).getLoginBackground();
     }
 
     function handleLogin(e) {
@@ -6591,6 +6597,11 @@ function renderCatatan(container) {
               <label class="block text-sm font-bold text-slate-700 mb-1.5">URL Logo Sekolah (Untuk Sampul)</label>
               <input type="text" id="pg-logo" value="${p.URL_Logo || p['URL Logo'] || ''}" placeholder="Contoh: https://link-gambar.com/logo.png" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white font-medium">
             </div>
+            <div class="col-span-1 md:col-span-2">
+              <label class="block text-sm font-bold text-slate-700 mb-1.5">URL Background Halaman Login</label>
+              <input type="url" id="pg-background-login" value="${p.URL_Background_Login || p.URL_Background || ''}" placeholder="https://alamat-gambar-sekolah.jpg" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 bg-white font-medium">
+              <p class="text-xs text-slate-500 mt-1.5">Gunakan tautan gambar langsung (HTTPS). Foto akan tampil pada panel kiri halaman login. Kosongkan untuk memakai background bawaan.</p>
+            </div>
             <div class="col-span-1 md:col-span-2 bg-rose-50/50 p-4 rounded-xl border border-rose-100">
               <label class="block text-sm font-extrabold mb-1.5 text-rose-700">Tempat & Tanggal Cetak Raport (Wajib Disimpan!)</label>
               <input type="text" id="pg-tglraport" value="${p.Tanggal_Raport || p['Tanggal Raport'] || p.Tanggal_Rapor || ''}" placeholder="Contoh: Pekanbaru, 15 Desember 2026" class="w-full border border-rose-300 rounded-xl px-4 py-2.5 outline-none focus:border-rose-500 focus:ring-2 focus:ring-rose-200 bg-white font-medium">
@@ -6882,7 +6893,8 @@ function renderCatatan(container) {
         Tahun_Ajaran: document.getElementById('pg-tahun').value,
         Semester: document.getElementById('pg-semester').value,
         Tanggal_Raport: document.getElementById('pg-tglraport').value,
-        URL_Logo: document.getElementById('pg-logo').value
+        URL_Logo: document.getElementById('pg-logo').value,
+        URL_Background_Login: document.getElementById('pg-background-login').value.trim()
       };
       showLoading(true, 'Menyimpan pengaturan sekolah...');
       google.script.run.withSuccessHandler(res => {
@@ -6891,6 +6903,7 @@ function renderCatatan(container) {
         if (res && res.success) {
           state.db = state.db || {};
           state.db.pengaturan = {...(state.db.pengaturan || {}), ...payload};
+          terapkanBackgroundLogin(payload.URL_Background_Login, payload.Nama_Sekolah);
           tampilkanPerubahanLokal(state.currentView);
         }
       }).withFailureHandler(err => {
@@ -8538,7 +8551,7 @@ function renderCatatan(container) {
       }).validateSession();
     }
 
-    document.addEventListener('DOMContentLoaded', restoreLoginSession);
+    document.addEventListener('DOMContentLoaded', () => { muatBackgroundLogin(); restoreLoginSession(); });
   </script>
 </body>
 </html>
