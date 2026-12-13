@@ -2629,6 +2629,45 @@
       }
     }
 
+    // ============================================================
+    // REFRESH SELEKTIF DATA MASTER
+    // Setelah simpan Guru/Kelas/Siswa, perbarui state lokal saja.
+    // Tidak memanggil getInitialData() yang membaca seluruh Spreadsheet.
+    // ============================================================
+    function perbaruiKoleksiLokal(namaKoleksi, dataBaru, namaKunci, kunciLama = '', opsi = {}) {
+      if (!state.db) state.db = {};
+      if (!Array.isArray(state.db[namaKoleksi])) state.db[namaKoleksi] = [];
+      const daftar = state.db[namaKoleksi];
+      const kunciBaru = String(dataBaru && dataBaru[namaKunci] || '').trim();
+      const lama = String(kunciLama || '').trim();
+      let index = daftar.findIndex(x => String(x && x[namaKunci] || '').trim() === (lama || kunciBaru));
+      if (index < 0 && kunciBaru) {
+        index = daftar.findIndex(x => String(x && x[namaKunci] || '').trim() === kunciBaru);
+      }
+      if (index >= 0) {
+        const gabungan = {...daftar[index]};
+        Object.keys(dataBaru || {}).forEach(k => {
+          const v = dataBaru[k];
+          if (opsi.hanyaIsi && (v === '' || v === null || v === undefined)) return;
+          if (k !== 'Password' || v) gabungan[k] = v;
+        });
+        if (lama && lama !== kunciBaru) daftar.splice(index, 1);
+        const indexBaru = daftar.findIndex(x => String(x && x[namaKunci] || '').trim() === kunciBaru);
+        if (indexBaru >= 0) daftar[indexBaru] = gabungan;
+        else daftar.push(gabungan);
+      } else {
+        const salinan = {...(dataBaru || {})};
+        delete salinan.NISN_LAMA;
+        delete salinan.Password;
+        daftar.push(salinan);
+      }
+    }
+
+    function tampilkanPerubahanLokal(view) {
+      showLoading(false);
+      nav(view || state.currentView);
+    }
+
     function fetchData(isRefresh = false) {
       if(!navigator.onLine && typeof google !== 'undefined') {
         document.getElementById('offline-badge').classList.remove('hidden');
@@ -3933,8 +3972,17 @@
           }
           tutupModalImportSiswa();
           showToast(res.message || 'Impor data siswa berhasil.');
-          // Muat ulang data setelah operasi batch selesai; Worker menyinkronkan sheet Siswa.
-          setTimeout(() => fetchData(true), 900);
+          // Sinkronkan hanya koleksi siswa di memori. Mode 'lewati' tidak
+          // menimpa siswa lama; mode 'perbarui' hanya mengubah kolom berisi,
+          // sama seperti aturan impor di backend.
+          payload.forEach(item => {
+            const nisnLama = String(item.NISN_LAMA || '').trim();
+            if (mode === 'lewati' && nisnLama) return;
+            const dataLokal = {...item};
+            delete dataLokal.NISN_LAMA;
+            perbaruiKoleksiLokal('siswa', dataLokal, 'NISN', nisnLama, {hanyaIsi: mode === 'perbarui'});
+          });
+          tampilkanPerubahanLokal('siswa');
         })
         .withFailureHandler(err => {
           showLoading(false);
@@ -4050,9 +4098,16 @@
       };
       tutupModalSiswa(); 
       showLoading(true, "Menyimpan Data..."); 
-      google.script.run.withSuccessHandler(res => { 
-        showToast(res.message, !res.success); 
-        setTimeout(() => fetchData(true), 800);
+      google.script.run.withSuccessHandler(res => {
+        showLoading(false);
+        showToast(res.message, !res.success);
+        if (res && res.success) {
+          perbaruiKoleksiLokal('siswa', payload, 'NISN', payload.NISN_LAMA);
+          tampilkanPerubahanLokal('siswa');
+        }
+      }).withFailureHandler(err => {
+        showLoading(false);
+        showToast('Gagal menyimpan data siswa: ' + ((err && err.message) || 'Kesalahan server.'), true);
       }).simpanSiswa(payload);
     }
 
@@ -6908,9 +6963,23 @@ function renderCatatan(container) {
       e.preventDefault(); 
       const payload = { Username: document.getElementById('g-uname').value, Password: document.getElementById('g-pass').value, Nama_Lengkap: document.getElementById('g-nama').value, NIP: document.getElementById('g-nip').value, Mapel_Diampu: document.getElementById('g-mapel').value, Kelas_Diampu: document.getElementById('g-kelas').value };
       showLoading(true, "Menyimpan..."); 
-      google.script.run.withSuccessHandler(res => { 
-        showToast(res.message, !res.success); 
-        if(res.success) { document.getElementById('g-uname').readOnly = false; document.getElementById('g-uname').classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed'); document.getElementById('form-wali').reset(); setTimeout(() => fetchData(true), 800); }
+      google.script.run.withSuccessHandler(res => {
+        showLoading(false);
+        showToast(res.message, !res.success);
+        if(res && res.success) {
+          const dataLokal = {...payload, Role: 'Guru'};
+          // Password tidak dikirim kembali ke browser dan password lama
+          // tidak boleh terhapus hanya karena kolom Password Baru kosong.
+          delete dataLokal.Password;
+          perbaruiKoleksiLokal('users', dataLokal, 'Username');
+          document.getElementById('g-uname').readOnly = false;
+          document.getElementById('g-uname').classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+          document.getElementById('form-wali').reset();
+          tampilkanPerubahanLokal('pengaturan');
+        }
+      }).withFailureHandler(err => {
+        showLoading(false);
+        showToast('Gagal menyimpan data guru: ' + ((err && err.message) || 'Kesalahan server.'), true);
       }).simpanWaliKelas(payload);
     }
 
@@ -6927,9 +6996,19 @@ function renderCatatan(container) {
       e.preventDefault(); 
       const payload = { ID_Kelas: document.getElementById('k-id').value, Nama_Kelas: document.getElementById('k-nama').value, Fase: document.getElementById('k-fase').value, Wali_Kelas_Username: document.getElementById('k-wali').value };
       showLoading(true, "Menyimpan..."); 
-      google.script.run.withSuccessHandler(res => { 
-        showToast(res.message, !res.success); 
-        if(res.success) { document.getElementById('k-id').readOnly = false; document.getElementById('k-id').classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed'); document.getElementById('form-kelas').reset(); setTimeout(() => fetchData(true), 800); }
+      google.script.run.withSuccessHandler(res => {
+        showLoading(false);
+        showToast(res.message, !res.success);
+        if(res && res.success) {
+          perbaruiKoleksiLokal('kelas', payload, 'ID_Kelas');
+          document.getElementById('k-id').readOnly = false;
+          document.getElementById('k-id').classList.remove('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+          document.getElementById('form-kelas').reset();
+          tampilkanPerubahanLokal('pengaturan');
+        }
+      }).withFailureHandler(err => {
+        showLoading(false);
+        showToast('Gagal menyimpan data kelas: ' + ((err && err.message) || 'Kesalahan server.'), true);
       }).simpanKelas(payload);
     }
 
