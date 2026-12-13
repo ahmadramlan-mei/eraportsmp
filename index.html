@@ -6784,8 +6784,14 @@ function renderCatatan(container) {
         [Number(payload.Baik_Min), Number(payload.Baik_Max)],
         [Number(payload.Sangat_Baik_Min), Number(payload.Sangat_Baik_Max)]
       ];
-      if (urut[0][0] !== 0 || urut[3][1] !== 100 || urut.some(r => r[0] < 0 || r[1] > 100 || r[0] > r[1]) || urut.some((r, i) => i > 0 && Math.round(r[0] * 100) !== Math.round(urut[i-1][1] * 100) + 1)) {
-        return showToast('Rentang harus berurutan dari 0 sampai 100, tanpa celah atau tumpang tindih.', true);
+      const rentangTidakBerurutan = urut.some((r, i) => {
+        if (i === 0) return false;
+        const selisihPerseratus = Math.round((r[0] - urut[i - 1][1]) * 100);
+        // Terima 59 -> 60 (100 perseratus) dan 59.99 -> 60 (1 perseratus).
+        return selisihPerseratus !== 100 && selisihPerseratus !== 1;
+      });
+      if (urut[0][0] !== 0 || urut[3][1] !== 100 || urut.some(r => r[0] < 0 || r[1] > 100 || r[0] > r[1]) || rentangTidakBerurutan) {
+        return showToast('Rentang harus berurutan dari 0 sampai 100, tanpa celah atau tumpang tindih. Contoh batas: 59 ke 60 atau 59.99 ke 60.', true);
       }
       if (angka.some(v => Math.round(v * 100) !== v * 100)) {
         return showToast('Gunakan maksimal dua angka di belakang koma.', true);
