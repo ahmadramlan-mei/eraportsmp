@@ -411,6 +411,57 @@
     #login-screen{isolation:isolate;background:radial-gradient(ellipse at 12% 12%,rgba(255,255,255,.95),transparent 38%),linear-gradient(135deg,#dff3ff,#edf7ff 52%,#d8f1e6)}
     @media(max-width:760px){#login-screen{padding:12px!important;align-items:stretch!important}.login-split-shell{grid-template-columns:1fr;min-height:0;border-radius:24px}.login-visual{min-height:235px;padding:25px}.login-visual-art{width:88px;height:88px;right:8%;top:12%;font-size:38px;border-radius:28px}.login-visual-title{font-size:1.8rem;margin:12px 0 8px}.login-visual-desc{font-size:12px;line-height:1.5;max-width:75%}.login-form-panel{padding:28px 24px 32px}.login-brand-mark{width:54px;height:54px;margin-bottom:18px}.login-form-inner{max-width:440px}}
     @media(max-width:380px){.login-visual{min-height:205px}.login-visual-desc{max-width:78%}.login-form-panel{padding:24px 18px}}
+    /* Tema login putih-biru bersih: kontras lembut, panel form terang */
+    .login-split-shell{
+      background:#fff!important;border:1px solid #dbeafe!important;
+      box-shadow:0 24px 70px rgba(37,99,235,.13)!important;
+    }
+    .login-visual{
+      background-color:#eaf6ff!important;
+      background-image:linear-gradient(180deg,rgba(239,248,255,.06) 0%,rgba(239,248,255,.08) 52%,rgba(226,242,255,.92) 100%),linear-gradient(135deg,#d9efff,#f3f9ff 58%,#dff5ec)!important;
+    }
+    .login-visual:before{
+      background:radial-gradient(circle at 18% 18%,rgba(255,255,255,.82),transparent 34%),radial-gradient(circle at 82% 28%,rgba(255,255,255,.7),transparent 28%)!important;
+    }
+    .login-form-panel{
+      background:linear-gradient(150deg,#ffffff 0%,#f8fbff 58%,#eef6ff 100%)!important;
+      border-left:1px solid #e2edfc;
+    }
+    .login-brand-mark{
+      background:linear-gradient(145deg,#eaf4ff,#dcecff)!important;
+      border:1px solid #c7ddfb!important;box-shadow:0 10px 26px rgba(59,130,246,.12)!important;
+      color:#2563eb!important;
+    }
+    .login-title{color:#17365f!important;text-shadow:none!important}
+    .login-subtitle{color:#315d8a!important}
+    .login-caption{color:#7186a1!important}
+    .login-label{color:#29496f!important}
+    .login-form-inner .text-blue-300{color:#3979c9!important}
+    .login-field{
+      background:#fff!important;border:1px solid #cbdcf1!important;color:#17365f!important;
+      box-shadow:0 2px 7px rgba(30,64,115,.045)!important;
+    }
+    .login-field::placeholder{color:#91a4bc!important}
+    .login-field:focus{
+      background:#fff!important;border-color:#60a5fa!important;
+      box-shadow:0 0 0 4px rgba(96,165,250,.16)!important;
+    }
+    .login-icon{color:#6d91bd!important}
+    .login-submit{
+      background:linear-gradient(105deg,#3988f5 0%,#3975e8 55%,#647eea 100%)!important;
+      box-shadow:0 10px 24px rgba(59,130,246,.22),inset 0 1px 0 rgba(255,255,255,.35)!important;
+    }
+    .login-submit:hover{filter:brightness(1.045);box-shadow:0 14px 28px rgba(59,130,246,.28)!important}
+    .login-form-inner .border-t{border-color:#dce8f7!important}
+    .login-form-inner .text-blue-100\/55{color:#8ba1bd!important}
+    #login-error{color:#b91c1c!important;background:#fff1f2!important;border-color:#fecdd3!important}
+    #login-screen{
+      background:radial-gradient(ellipse at 12% 12%,#fff 0%,transparent 38%),
+      radial-gradient(ellipse at 88% 85%,#e4f1ff 0%,transparent 42%),
+      linear-gradient(135deg,#f3f8ff 0%,#eaf4ff 52%,#f7fbff 100%)!important;
+    }
+    @media(max-width:760px){.login-form-panel{border-left:0;border-top:1px solid #e2edfc}}
+
 
 
     /* Dialog notifikasi aplikasi */
