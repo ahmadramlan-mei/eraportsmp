@@ -386,9 +386,16 @@
 
     /* Split layout login dengan background sekolah dari URL Pengaturan */
     .login-split-shell{width:min(1180px,100%);min-height:min(720px,calc(100vh - 48px));display:grid;grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr);border:1px solid rgba(255,255,255,.22);border-radius:30px;overflow:hidden;background:rgba(7,19,43,.76);box-shadow:0 28px 90px rgba(0,0,0,.38);position:relative;z-index:2}
-    .login-visual{position:relative;min-height:620px;display:flex;align-items:flex-end;padding:clamp(28px,5vw,64px);background:linear-gradient(180deg,rgba(5,18,42,.08),rgba(5,18,42,.82)),linear-gradient(135deg,#123b70,#0b1d3b);background-size:cover;background-position:center;isolation:isolate}
-    .login-visual:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 18%,rgba(56,189,248,.28),transparent 36%),linear-gradient(135deg,rgba(8,27,57,.12),rgba(8,27,57,.18));z-index:-1}
-    .login-visual-content{max-width:560px;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+    .login-visual{position:relative;min-height:620px;display:flex;align-items:flex-end;padding:clamp(28px,5vw,64px);background-color:#dff3ff;background-image:linear-gradient(180deg,rgba(224,246,255,.02) 0%,rgba(224,246,255,.08) 48%,rgba(219,240,255,.96) 100%),linear-gradient(135deg,#bfe8ff,#e9f7ff 58%,#c8f0e4);background-size:cover;background-position:center;isolation:isolate;overflow:hidden}
+    .login-visual:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 18%,rgba(255,255,255,.78),transparent 34%),radial-gradient(circle at 82% 28%,rgba(255,255,255,.58),transparent 28%);z-index:0;pointer-events:none}
+    .login-visual-content{max-width:560px;color:#12345a;text-shadow:none;position:relative;z-index:3}
+    .login-visual-kicker{color:#14517d;background:rgba(255,255,255,.72);border-color:rgba(41,112,160,.18);box-shadow:0 8px 24px rgba(30,90,130,.08)}
+    .login-visual-title{color:#12345a;text-shadow:none}
+    .login-visual-desc{color:#365b78}
+    .login-visual-content .text-blue-100\/75{color:#476d88!important}
+    .login-school-illustration{position:absolute;z-index:1;left:4%;right:4%;top:3%;width:92%;height:62%;filter:drop-shadow(0 18px 22px rgba(38,91,128,.13));pointer-events:none}
+    .login-visual-art{display:none}
+    .login-visual:has(+ .login-form-panel){background-repeat:no-repeat;background-size:cover;background-position:center}
     .login-visual-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.13);backdrop-filter:blur(10px);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
     .login-visual-title{font-size:clamp(2rem,4vw,3.6rem);line-height:1.04;font-weight:900;letter-spacing:-.04em;margin:22px 0 14px}
     .login-visual-desc{font-size:14px;line-height:1.8;color:rgba(239,246,255,.9);max-width:460px}
@@ -401,7 +408,7 @@
     .login-field::placeholder{color:rgba(219,234,254,.55)} .login-field:focus{background:rgba(8,20,45,.65)!important;border-color:rgba(147,197,253,.9)!important;box-shadow:0 0 0 4px rgba(96,165,250,.18)!important}
     .login-icon{color:rgba(191,219,254,.8)} .login-submit{background:linear-gradient(110deg,#2563eb,#4f46e5 55%,#7c3aed);box-shadow:0 12px 28px rgba(37,99,235,.35),inset 0 1px 0 rgba(255,255,255,.25)} .login-submit:hover{filter:brightness(1.1);box-shadow:0 16px 34px rgba(79,70,229,.42)}
     #login-error{color:#fecaca!important;background:rgba(127,29,29,.28)!important;border-color:rgba(252,165,165,.3)!important}
-    #login-screen{isolation:isolate;background:radial-gradient(ellipse at 15% 15%,rgba(37,99,235,.22),transparent 42%),linear-gradient(135deg,#07152f,#102b55 48%,#111b3e)}
+    #login-screen{isolation:isolate;background:radial-gradient(ellipse at 12% 12%,rgba(255,255,255,.95),transparent 38%),linear-gradient(135deg,#dff3ff,#edf7ff 52%,#d8f1e6)}
     @media(max-width:760px){#login-screen{padding:12px!important;align-items:stretch!important}.login-split-shell{grid-template-columns:1fr;min-height:0;border-radius:24px}.login-visual{min-height:235px;padding:25px}.login-visual-art{width:88px;height:88px;right:8%;top:12%;font-size:38px;border-radius:28px}.login-visual-title{font-size:1.8rem;margin:12px 0 8px}.login-visual-desc{font-size:12px;line-height:1.5;max-width:75%}.login-form-panel{padding:28px 24px 32px}.login-brand-mark{width:54px;height:54px;margin-bottom:18px}.login-form-inner{max-width:440px}}
     @media(max-width:380px){.login-visual{min-height:205px}.login-visual-desc{max-width:78%}.login-form-panel{padding:24px 18px}}
 
@@ -1969,7 +1976,16 @@
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
     <div class="login-split-shell">
       <section id="login-visual" class="login-visual" aria-label="Identitas sekolah">
-        <div class="login-visual-art" aria-hidden="true"><i class="fas fa-school"></i></div>
+        <svg class="login-school-illustration" viewBox="0 0 760 470" role="img" aria-label="Ilustrasi sekolah, pepohonan, dan siswa" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="schoolSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8bd7ff"/><stop offset="1" stop-color="#e6f8ff"/></linearGradient><linearGradient id="schoolWall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#dcecf5"/></linearGradient><linearGradient id="schoolRoof" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2878bd"/><stop offset="1" stop-color="#174b85"/></linearGradient></defs>
+          <circle cx="620" cy="78" r="42" fill="#ffd76a" opacity=".95"/><path d="M40 300 Q150 210 265 295 T510 285 T760 270 V470 H40Z" fill="#a9dfbd"/><path d="M0 355 Q180 275 360 350 T760 330 V470 H0Z" fill="#76c69a"/>
+          <g fill="#fff" opacity=".8"><ellipse cx="145" cy="82" rx="54" ry="18"/><ellipse cx="178" cy="76" rx="32" ry="24"/><ellipse cx="207" cy="84" rx="39" ry="17"/><ellipse cx="470" cy="116" rx="44" ry="15"/><ellipse cx="500" cy="108" rx="28" ry="21"/></g>
+          <g transform="translate(185 142)"><path d="M0 92 L190 0 L380 92Z" fill="url(#schoolRoof)"/><path d="M35 88 H345 V260 H35Z" fill="url(#schoolWall)" stroke="#b4d0df" stroke-width="4"/><path d="M0 92 H380" stroke="#123f70" stroke-width="10" stroke-linecap="round"/><rect x="165" y="150" width="58" height="110" rx="4" fill="#4c8fbd"/><rect x="176" y="160" width="36" height="100" fill="#d8f2ff"/><g fill="#78b8dc" stroke="#397ba6" stroke-width="4"><rect x="65" y="130" width="62" height="55" rx="5"/><rect x="252" y="130" width="62" height="55" rx="5"/></g><path d="M96 130 V185 M65 157 H127 M283 130 V185 M252 157 H314" stroke="#fff" stroke-width="4"/><rect x="140" y="105" width="100" height="30" rx="8" fill="#fff"/><text x="190" y="126" text-anchor="middle" font-size="15" font-weight="800" fill="#235a85">SEKOLAH</text></g>
+          <g><path d="M85 350 V235" stroke="#8b5b37" stroke-width="16" stroke-linecap="round"/><circle cx="85" cy="218" r="54" fill="#3eaa75"/><circle cx="48" cy="241" r="35" fill="#55bd83"/><circle cx="119" cy="245" r="37" fill="#299765"/><path d="M675 350 V240" stroke="#8b5b37" stroke-width="15"/><circle cx="675" cy="220" r="53" fill="#3eaa75"/><circle cx="640" cy="245" r="34" fill="#55bd83"/><circle cx="710" cy="245" r="36" fill="#299765"/></g>
+          <g transform="translate(115 320)"><circle cx="0" cy="0" r="17" fill="#f1b98d"/><path d="M-18 -3 Q0 -29 19 -4" fill="#263f5c"/><path d="M-20 22 Q0 10 20 22 L26 82 H-25Z" fill="#f6b84b"/><path d="M-10 80 L-15 115 M12 80 L20 115" stroke="#31577a" stroke-width="10" stroke-linecap="round"/><path d="M-18 35 L-38 63 M18 35 L38 58" stroke="#f1b98d" stroke-width="8" stroke-linecap="round"/></g>
+          <g transform="translate(620 326)"><circle cx="0" cy="0" r="17" fill="#8b573e"/><path d="M-19 -5 Q0 -30 19 -5" fill="#243b55"/><path d="M-20 22 Q0 10 20 22 L26 82 H-25Z" fill="#4b91d0"/><path d="M-10 80 L-15 115 M12 80 L20 115" stroke="#31577a" stroke-width="10" stroke-linecap="round"/><path d="M-18 35 L-38 58 M18 35 L38 58" stroke="#8b573e" stroke-width="8" stroke-linecap="round"/></g>
+          <path d="M260 425 Q380 390 500 425" fill="none" stroke="#f5fff8" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+        </svg>
         <div class="login-visual-content">
           <div class="login-visual-kicker"><i class="fas fa-graduation-cap"></i> Portal Akademik Terpadu</div>
           <h1 class="login-visual-title" id="login-school-title">SMP NEGERI 3 BUKIT RAYA</h1>
