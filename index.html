@@ -2663,6 +2663,36 @@
       }
     }
 
+    // Terapkan hasil penyimpanan batch ke cache lokal tanpa membaca ulang seluruh database.
+    // Dipakai untuk Kehadiran dan Nilai; hanya koleksi yang terkait yang disentuh.
+    function terapkanBatchKeMemori(sheetName, payload, keys) {
+      const petaKoleksi = {
+        Kehadiran: 'kehadiran',
+        NilaiIntra: 'nilaiIntra',
+        NilaiKoko: 'nilaiKoko',
+        NilaiEkstra: 'nilaiEkstra'
+      };
+      const namaKoleksi = petaKoleksi[sheetName];
+      if (!namaKoleksi) return false;
+      if (!state.db) state.db = {};
+      if (!Array.isArray(state.db[namaKoleksi])) state.db[namaKoleksi] = [];
+      const daftar = state.db[namaKoleksi];
+      const normal = (field, value) => field === 'NISN'
+        ? normalisasiNISNFront(value)
+        : String(value == null ? '' : value).trim();
+      (Array.isArray(payload) ? payload : []).forEach(item => {
+        const bersih = {};
+        Object.keys(item || {}).forEach(k => {
+          if (!k.startsWith('_')) bersih[k] = item[k];
+        });
+        const cocok = row => (keys || []).every(k => normal(k, row && row[k]) === normal(k, bersih[k]));
+        const index = daftar.findIndex(cocok);
+        if (index >= 0) daftar[index] = {...daftar[index], ...bersih};
+        else daftar.push(bersih);
+      });
+      return true;
+    }
+
     function tampilkanPerubahanLokal(view) {
       showLoading(false);
       nav(view || state.currentView);
@@ -3020,6 +3050,29 @@
       el.innerHTML='<option value="">-- Pilih Siswa --</option>'+daftar.map(s=>`<option value="${escapeHtml(s.NISN)}">${escapeHtml(s.Nama_Lengkap)} (${escapeHtml(s.NISN)})</option>`).join('');
     }
 
+    // Refresh hanya koleksi yang dipakai menu Pemetaan Akademik.
+    // Tidak menjalankan fetchData(true), sehingga sheet transaksi lain tidak dibaca ulang.
+    function refreshPemetaanSelektif() {
+      showLoading(true, 'Memperbarui data pemetaan...');
+      google.script.run.withSuccessHandler(res => {
+        showLoading(false);
+        if (!res || !res.success || !res.data) {
+          showToast((res && res.message) || 'Data pemetaan gagal diperbarui.', true);
+          return;
+        }
+        const koleksi = [
+          'pemetaanIntra', 'pemetaanSubdimensiKoko', 'dimensiP5', 'temaProjek',
+          'kelompokProjek', 'kegiatanKokurikuler', 'masterEkstra', 'pemetaanEkstra', 'masterMapel'
+        ];
+        state.db = state.db || {};
+        koleksi.forEach(k => { state.db[k] = Array.isArray(res.data[k]) ? res.data[k] : []; });
+        nav(state.currentView);
+      }).withFailureHandler(err => {
+        showLoading(false);
+        showToast('Gagal memperbarui data pemetaan: ' + ((err && err.message) || 'Kesalahan server.'), true);
+      }).getPemetaanAkademikData(state.user && state.user.username);
+    }
+
     function simpanMasterMapel() {
       const namaEl=document.getElementById('master-mapel-nama');
       const urutanEl=document.getElementById('master-mapel-urutan');
@@ -3029,7 +3082,7 @@
       showLoading(true,'Menyimpan master mata pelajaran...');
       google.script.run.withSuccessHandler(res=>{
         showLoading(false);
-        if(res && res.success){ showToast(res.message||'Mapel berhasil disimpan.'); fetchData(true); }
+        if(res && res.success){ showToast(res.message||'Mapel berhasil disimpan.'); refreshPemetaanSelektif(); }
         else showToast((res&&res.message)||'Gagal menyimpan mapel.',true);
       }).withFailureHandler(err=>{showLoading(false);showToast('Gagal menyimpan mapel: '+(err.message||'Error server'),true);})
         .simpanPemetaanAkademik('mapelMaster',{Nama_Mapel:nama,Urutan:urutan,Aksi:'tambah'},state.user.username);
@@ -3045,7 +3098,7 @@
       showLoading(true,'Memperbarui mata pelajaran...');
       google.script.run.withSuccessHandler(res=>{
         showLoading(false);
-        if(res&&res.success){showToast(res.message||'Mapel diperbarui.');fetchData(true);}
+        if(res&&res.success){showToast(res.message||'Mapel diperbarui.');refreshPemetaanSelektif();}
         else showToast((res&&res.message)||'Gagal memperbarui mapel.',true);
       }).withFailureHandler(err=>{showLoading(false);showToast(err.message||'Error server',true);})
         .simpanPemetaanAkademik('mapelMaster',{ID_Mapel:id,Nama_Mapel:nama,Urutan:Number(urutan),Aksi:'edit'},state.user.username);
@@ -3064,7 +3117,7 @@
       showLoading(true,'Memperbarui status mata pelajaran...');
       google.script.run.withSuccessHandler(res=>{
         showLoading(false);
-        if(res&&res.success){showToast(res.message||'Status mapel diperbarui.');fetchData(true);}
+        if(res&&res.success){showToast(res.message||'Status mapel diperbarui.');refreshPemetaanSelektif();}
         else showToast((res&&res.message)||'Gagal memperbarui status.',true);
       }).withFailureHandler(err=>{showLoading(false);showToast(err.message||'Error server',true);})
         .simpanPemetaanAkademik('mapelMaster',{ID_Mapel:id,Aksi:aksi},state.user.username);
@@ -3091,7 +3144,7 @@
       showLoading(true,'Menyimpan pemetaan...');
       google.script.run.withSuccessHandler(res=>{
         showLoading(false);
-        if(res&&res.success){showToast(res.message||'Pemetaan tersimpan.');fetchData(true);}
+        if(res&&res.success){showToast(res.message||'Pemetaan tersimpan.');refreshPemetaanSelektif();}
         else showToast((res&&res.message)||'Pemetaan gagal disimpan.',true);
       }).withFailureHandler(err=>{showLoading(false);showToast('Gagal menyimpan pemetaan: '+(err.message||'Error server.'),true);})
         .simpanPemetaanAkademik(jenis,payload,state.user.username);
@@ -3104,7 +3157,7 @@
       showLoading(true,aksi==='hapus'?'Menghapus data pemetaan...':'Memperbarui data pemetaan...');
       google.script.run.withSuccessHandler(res=>{
         showLoading(false);
-        if(res&&res.success){showToast(res.message||'Berhasil.');fetchData(true);}
+        if(res&&res.success){showToast(res.message||'Berhasil.');refreshPemetaanSelektif();}
         else showToast((res&&res.message)||'Operasi gagal.',true);
       }).withFailureHandler(err=>{showLoading(false);showToast((err&&err.message)||'Kesalahan server.',true);})
         .simpanPemetaanAkademik(jenis,payload,state.user.username);
@@ -4244,8 +4297,12 @@
 
       showLoading(true, "Menyimpan Kehadiran Semester...");
       google.script.run.withSuccessHandler(res => {
-        showToast(res.message, !res.success);
-        setTimeout(() => fetchData(true), 800);
+        showLoading(false);
+        showToast(res && res.message ? res.message : (res && res.success ? 'Kehadiran berhasil disimpan.' : 'Kehadiran gagal disimpan.'), !(res && res.success));
+        if (res && res.success) {
+          terapkanBatchKeMemori('Kehadiran', payload, ['NISN', 'Tahun_Ajaran', 'Semester']);
+          tampilkanPerubahanLokal(state.currentView);
+        }
       }).withFailureHandler(err => {
         showLoading(false);
         showToast("Gagal menyimpan kehadiran: " + (err.message || 'Error Server'), true);
@@ -6264,7 +6321,9 @@
           tabNilaiAktif = konteksSebelumSimpan.tab;
           konteksNilaiUntukDipulihkan = konteksSebelumSimpan;
           showToast(res.message, false);
-          setTimeout(() => fetchData(true), 800);
+          terapkanBatchKeMemori(sheetName, payload, keys);
+          // Render ulang tampilan nilai dari cache lokal dan pulihkan tab/filter aktif.
+          nav(state.currentView);
         } else {
           showToast((res && res.message) ? res.message : 'Data gagal disimpan.', true);
         }
@@ -6814,9 +6873,30 @@ function renderCatatan(container) {
     }
 
     function submitPengaturan(e) {
-      e.preventDefault(); 
-      const payload = { Nama_Sekolah: document.getElementById('pg-sekolah').value, Alamat_Sekolah: document.getElementById('pg-alamat').value, Kepala_Sekolah: document.getElementById('pg-kepsek').value, NIP_Kepsek: document.getElementById('pg-nipkepsek').value, Tahun_Ajaran: document.getElementById('pg-tahun').value, Semester: document.getElementById('pg-semester').value, Tanggal_Raport: document.getElementById('pg-tglraport').value, URL_Logo: document.getElementById('pg-logo').value };
-      showLoading(true, "Menyimpan..."); google.script.run.withSuccessHandler(res => { showToast(res.message, !res.success); setTimeout(() => fetchData(true), 800); }).simpanPengaturan(payload);
+      e.preventDefault();
+      const payload = {
+        Nama_Sekolah: document.getElementById('pg-sekolah').value,
+        Alamat_Sekolah: document.getElementById('pg-alamat').value,
+        Kepala_Sekolah: document.getElementById('pg-kepsek').value,
+        NIP_Kepsek: document.getElementById('pg-nipkepsek').value,
+        Tahun_Ajaran: document.getElementById('pg-tahun').value,
+        Semester: document.getElementById('pg-semester').value,
+        Tanggal_Raport: document.getElementById('pg-tglraport').value,
+        URL_Logo: document.getElementById('pg-logo').value
+      };
+      showLoading(true, 'Menyimpan pengaturan sekolah...');
+      google.script.run.withSuccessHandler(res => {
+        showLoading(false);
+        showToast(res && res.message ? res.message : (res && res.success ? 'Pengaturan sekolah berhasil disimpan.' : 'Pengaturan gagal disimpan.'), !(res && res.success));
+        if (res && res.success) {
+          state.db = state.db || {};
+          state.db.pengaturan = {...(state.db.pengaturan || {}), ...payload};
+          tampilkanPerubahanLokal(state.currentView);
+        }
+      }).withFailureHandler(err => {
+        showLoading(false);
+        showToast('Gagal menyimpan pengaturan: ' + ((err && err.message) || 'Kesalahan server.'), true);
+      }).simpanPengaturan(payload);
     }
     function simpanRentangPredikatUI() {
       // Terima koma maupun titik sebagai pemisah desimal.
@@ -6877,8 +6957,8 @@ function renderCatatan(container) {
             const el = document.getElementById(id);
             if (el && data[key] !== undefined) el.value = String(data[key]).replace('.', ',');
           });
-          // Ambil ulang database agar state aplikasi tetap sinkron dengan Spreadsheet.
-          fetchData(true);
+          // Nilai yang dikembalikan backend sudah menjadi sumber pembaruan cache lokal.
+          // Tidak perlu memanggil getInitialData() untuk perubahan pengaturan ini.
         }
       }).withFailureHandler(err => {
         showLoading(false);
