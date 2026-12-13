@@ -6487,6 +6487,53 @@ function renderCatatan(container) {
           </form>
         </div>
 
+        <!-- PANEL PENGATURAN RENTANG NILAI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
+          <div class="flex items-center gap-3 mb-4 border-b border-slate-100 pb-4">
+            <div class="bg-violet-100 p-2.5 rounded-xl text-violet-600"><i class="fas fa-sliders-h text-xl"></i></div>
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Pengaturan Rentang Nilai</h2>
+              <p class="text-sm text-slate-500 mt-1">Atur batas predikat yang digunakan pada deskripsi capaian rapor.</p>
+            </div>
+          </div>
+          <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-800 mb-5">
+            Pastikan seluruh rentang berurutan dari 0 sampai 100, tanpa celah dan tanpa tumpang tindih. Batas nilai dapat menggunakan dua angka desimal.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-xl border border-rose-100 bg-rose-50/40 p-4">
+              <div class="font-extrabold text-rose-700 mb-3">Kurang</div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Minimum</label>
+              <input type="number" id="pred-kurang-min" min="0" max="100" step="0.01" value="${p.Predikat_Kurang_Min != null ? p.Predikat_Kurang_Min : 0}" class="w-full border border-slate-300 rounded-lg px-3 py-2 mb-3 bg-white">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Maksimum</label>
+              <input type="number" id="pred-kurang-max" min="0" max="100" step="0.01" value="${p.Predikat_Kurang_Max != null ? p.Predikat_Kurang_Max : 59.99}" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            </div>
+            <div class="rounded-xl border border-amber-100 bg-amber-50/40 p-4">
+              <div class="font-extrabold text-amber-700 mb-3">Cukup</div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Minimum</label>
+              <input type="number" id="pred-cukup-min" min="0" max="100" step="0.01" value="${p.Predikat_Cukup_Min != null ? p.Predikat_Cukup_Min : 60}" class="w-full border border-slate-300 rounded-lg px-3 py-2 mb-3 bg-white">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Maksimum</label>
+              <input type="number" id="pred-cukup-max" min="0" max="100" step="0.01" value="${p.Predikat_Cukup_Max != null ? p.Predikat_Cukup_Max : 78.99}" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            </div>
+            <div class="rounded-xl border border-sky-100 bg-sky-50/40 p-4">
+              <div class="font-extrabold text-sky-700 mb-3">Baik</div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Minimum</label>
+              <input type="number" id="pred-baik-min" min="0" max="100" step="0.01" value="${p.Predikat_Baik_Min != null ? p.Predikat_Baik_Min : 79}" class="w-full border border-slate-300 rounded-lg px-3 py-2 mb-3 bg-white">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Maksimum</label>
+              <input type="number" id="pred-baik-max" min="0" max="100" step="0.01" value="${p.Predikat_Baik_Max != null ? p.Predikat_Baik_Max : 89.99}" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            </div>
+            <div class="rounded-xl border border-emerald-100 bg-emerald-50/40 p-4">
+              <div class="font-extrabold text-emerald-700 mb-3">Sangat Baik</div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Minimum</label>
+              <input type="number" id="pred-sangat-min" min="0" max="100" step="0.01" value="${p.Predikat_Sangat_Baik_Min != null ? p.Predikat_Sangat_Baik_Min : 90}" class="w-full border border-slate-300 rounded-lg px-3 py-2 mb-3 bg-white">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Maksimum</label>
+              <input type="number" id="pred-sangat-max" min="0" max="100" step="0.01" value="${p.Predikat_Sangat_Baik_Max != null ? p.Predikat_Sangat_Baik_Max : 100}" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            </div>
+          </div>
+          <div class="pt-5 text-right">
+            <button type="button" onclick="simpanRentangPredikatUI()" class="bg-violet-600 text-white font-bold px-7 py-3 rounded-xl shadow-md hover:bg-violet-700 transition-all"><i class="fas fa-save mr-2"></i>Simpan Rentang Nilai</button>
+          </div>
+        </div>
+
         <!-- PANEL ROLLOVER KELAS -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-8 max-w-5xl mx-auto mb-8 fade-in admin-settings-card">
           <div class="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
@@ -6716,6 +6763,44 @@ function renderCatatan(container) {
       const payload = { Nama_Sekolah: document.getElementById('pg-sekolah').value, Alamat_Sekolah: document.getElementById('pg-alamat').value, Kepala_Sekolah: document.getElementById('pg-kepsek').value, NIP_Kepsek: document.getElementById('pg-nipkepsek').value, Tahun_Ajaran: document.getElementById('pg-tahun').value, Semester: document.getElementById('pg-semester').value, Tanggal_Raport: document.getElementById('pg-tglraport').value, URL_Logo: document.getElementById('pg-logo').value };
       showLoading(true, "Menyimpan..."); google.script.run.withSuccessHandler(res => { showToast(res.message, !res.success); setTimeout(() => fetchData(true), 800); }).simpanPengaturan(payload);
     }
+    function simpanRentangPredikatUI() {
+      const ambil = id => {
+        const el = document.getElementById(id);
+        return el ? el.value : '';
+      };
+      const payload = {
+        Kurang_Min: ambil('pred-kurang-min'), Kurang_Max: ambil('pred-kurang-max'),
+        Cukup_Min: ambil('pred-cukup-min'), Cukup_Max: ambil('pred-cukup-max'),
+        Baik_Min: ambil('pred-baik-min'), Baik_Max: ambil('pred-baik-max'),
+        Sangat_Baik_Min: ambil('pred-sangat-min'), Sangat_Baik_Max: ambil('pred-sangat-max')
+      };
+      const angka = Object.values(payload).map(v => Number(v));
+      if (angka.some((v, i) => String(Object.values(payload)[i]).trim() === '' || !Number.isFinite(v))) {
+        return showToast('Semua batas rentang nilai wajib diisi dengan angka yang valid.', true);
+      }
+      const urut = [
+        [Number(payload.Kurang_Min), Number(payload.Kurang_Max)],
+        [Number(payload.Cukup_Min), Number(payload.Cukup_Max)],
+        [Number(payload.Baik_Min), Number(payload.Baik_Max)],
+        [Number(payload.Sangat_Baik_Min), Number(payload.Sangat_Baik_Max)]
+      ];
+      if (urut[0][0] !== 0 || urut[3][1] !== 100 || urut.some(r => r[0] < 0 || r[1] > 100 || r[0] > r[1]) || urut.some((r, i) => i > 0 && Math.round(r[0] * 100) !== Math.round(urut[i-1][1] * 100) + 1)) {
+        return showToast('Rentang harus berurutan dari 0 sampai 100, tanpa celah atau tumpang tindih.', true);
+      }
+      if (angka.some(v => Math.round(v * 100) !== v * 100)) {
+        return showToast('Gunakan maksimal dua angka di belakang koma.', true);
+      }
+      showLoading(true, 'Menyimpan rentang predikat...');
+      google.script.run.withSuccessHandler(res => {
+        showLoading(false);
+        showToast(res && res.message ? res.message : (res && res.success ? 'Rentang tersimpan.' : 'Gagal menyimpan rentang.'), !(res && res.success));
+        if (res && res.success) fetchData(true);
+      }).withFailureHandler(err => {
+        showLoading(false);
+        showToast('Gagal menyimpan rentang: ' + ((err && err.message) || 'Kesalahan server.'), true);
+      }).simpanRentangPredikat(payload);
+    }
+
     async function prosesKenaikanKelasMassal() {
       const taBaru = document.getElementById('input-ta-baru').value.trim();
       if(!taBaru) return showToast("Tahun Ajaran Baru harus diisi!", true);
@@ -7943,14 +8028,19 @@ function renderCatatan(container) {
             <tbody>
               ${nIntra.length > 0 ? nIntra.map((n, i) => {
                 let desc = '';
-                // Predikat capaian kompetensi ditentukan otomatis dari Nilai Akhir siswa.
+                // Predikat capaian kompetensi mengikuti rentang yang diatur Admin.
                 const nilaiAngkaPredikat = Number(String(n.Nilai_Akhir == null ? '' : n.Nilai_Akhir).trim().replace(',', '.').replace(/[^0-9.-]/g, ''));
+                const pengaturanPredikat = state.db.pengaturan || {};
+                const rentangPredikat = [
+                  { nama: 'Kurang', min: Number(pengaturanPredikat.Predikat_Kurang_Min != null ? pengaturanPredikat.Predikat_Kurang_Min : 0), max: Number(pengaturanPredikat.Predikat_Kurang_Max != null ? pengaturanPredikat.Predikat_Kurang_Max : 59.99) },
+                  { nama: 'Cukup', min: Number(pengaturanPredikat.Predikat_Cukup_Min != null ? pengaturanPredikat.Predikat_Cukup_Min : 60), max: Number(pengaturanPredikat.Predikat_Cukup_Max != null ? pengaturanPredikat.Predikat_Cukup_Max : 78.99) },
+                  { nama: 'Baik', min: Number(pengaturanPredikat.Predikat_Baik_Min != null ? pengaturanPredikat.Predikat_Baik_Min : 79), max: Number(pengaturanPredikat.Predikat_Baik_Max != null ? pengaturanPredikat.Predikat_Baik_Max : 89.99) },
+                  { nama: 'Sangat Baik', min: Number(pengaturanPredikat.Predikat_Sangat_Baik_Min != null ? pengaturanPredikat.Predikat_Sangat_Baik_Min : 90), max: Number(pengaturanPredikat.Predikat_Sangat_Baik_Max != null ? pengaturanPredikat.Predikat_Sangat_Baik_Max : 100) }
+                ];
                 let predikatCapaian = '';
                 if (Number.isFinite(nilaiAngkaPredikat) && String(n.Nilai_Akhir == null ? '' : n.Nilai_Akhir).trim() !== '') {
-                  if (nilaiAngkaPredikat >= 90 && nilaiAngkaPredikat <= 100) predikatCapaian = 'Sangat Baik';
-                  else if (nilaiAngkaPredikat >= 79 && nilaiAngkaPredikat < 90) predikatCapaian = 'Baik';
-                  else if (nilaiAngkaPredikat >= 60 && nilaiAngkaPredikat < 79) predikatCapaian = 'Cukup';
-                  else if (nilaiAngkaPredikat >= 0 && nilaiAngkaPredikat < 60) predikatCapaian = 'Kurang';
+                  const cocok = rentangPredikat.find(r => Number.isFinite(r.min) && Number.isFinite(r.max) && nilaiAngkaPredikat >= r.min && nilaiAngkaPredikat <= r.max);
+                  if (cocok) predikatCapaian = cocok.nama;
                 }
                 if(n.Capaian_Tercapai) {
                   const awalanCapaian = predikatCapaian
