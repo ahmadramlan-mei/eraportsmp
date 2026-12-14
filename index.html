@@ -2075,7 +2075,10 @@
       </section>
       <section class="login-form-panel">
         <div class="login-form-inner">
-          <div class="login-brand-mark" aria-label="Lambang Kabupaten Katingan"><img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/Lambang_Kabupaten_Katingan.png" alt="Lambang Kabupaten Katingan" loading="eager" referrerpolicy="no-referrer"></div>
+          <div class="login-brand-logos" aria-label="Lambang Kabupaten Katingan dan Tut Wuri Handayani">
+            <div class="login-brand-mark"><img src="https://upload.wikimedia.org/wikipedia/commons/4/4b/Lambang_Kabupaten_Katingan.png" alt="Lambang Kabupaten Katingan" loading="eager" referrerpolicy="no-referrer"></div>
+            <div class="login-brand-mark"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Logo-Tut-Wuri-Handayani-PNG-Warna.png" alt="Lambang Tut Wuri Handayani" loading="eager" referrerpolicy="no-referrer"></div>
+          </div>
           <div class="mb-7">
             <p class="text-xs font-extrabold tracking-[.2em] uppercase text-blue-300 mb-2">Selamat Datang</p>
             <h2 class="login-title text-3xl font-extrabold tracking-tight">E-Raport KM V.2027</h2>
@@ -7571,7 +7574,14 @@ function renderCatatan(container) {
             html, body { width:100% !important; }
             body { margin:0 !important; padding:0 !important; }
           }
-        </style>
+        
+    /* Dua lambang identitas pada login: ukuran seragam dan tanpa pemotongan gambar. */
+    .login-brand-logos{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;width:max-content!important;max-width:100%!important;margin:0 0 25px!important;overflow:visible!important}
+    .login-brand-logos .login-brand-mark{width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;flex:0 0 76px!important;margin:0!important;padding:2px!important;border-radius:16px!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important}
+    .login-brand-logos .login-brand-mark img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;overflow:visible!important}
+    @media(max-width:760px){.login-brand-logos{gap:12px!important;margin-bottom:18px!important}.login-brand-logos .login-brand-mark{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;flex-basis:68px!important}}
+    @media(max-width:380px){.login-brand-logos{gap:10px!important;margin-bottom:16px!important}.login-brand-logos .login-brand-mark{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;flex-basis:64px!important}}
+</style>
         ${html}`;
       pa.classList.add('leger-print');
       pa.style.page = 'leger';
