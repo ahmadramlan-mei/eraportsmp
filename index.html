@@ -2016,6 +2016,12 @@
       }
     }
 
+
+    /* Background foto dari Pengaturan Sekolah: tampilkan foto, bukan ilustrasi bawaan.
+       Kelas ini hanya aktif ketika URL gambar login terisi dan valid. */
+    .login-visual.has-custom-login-bg .login-school-illustration{display:none!important}
+    .login-visual.has-custom-login-bg:before{background:transparent!important}
+    .login-visual.has-custom-login-bg{background-repeat:no-repeat!important;background-attachment:scroll!important}
   </style>
 </head>
 <body class="app-body bg-slate-50 text-slate-800 font-sans antialiased">
@@ -2640,14 +2646,34 @@
       const judul = document.getElementById('login-school-title');
       if (judul && namaSekolah) judul.textContent = namaSekolah;
       if (!panel) return;
+
       const bersih = String(url || '').trim();
-      if (!bersih) { panel.style.backgroundImage = ''; return; }
-      // URL hanya diterapkan sebagai CSS image setelah validasi protokol HTTPS.
+      if (!bersih) {
+        // Kembalikan background bawaan jika URL dikosongkan.
+        panel.classList.remove('has-custom-login-bg');
+        panel.style.removeProperty('background-image');
+        panel.style.removeProperty('background-size');
+        panel.style.removeProperty('background-position');
+        return;
+      }
+
+      // URL gambar harus HTTPS. Gunakan inline !important agar tidak dikalahkan
+      // oleh deklarasi .login-visual { background-image: ... !important; }.
       try {
         const parsed = new URL(bersih);
-        if (parsed.protocol !== 'https:') return;
-        panel.style.backgroundImage = `linear-gradient(180deg,rgba(5,18,42,.08),rgba(5,18,42,.82)),url("${parsed.href.replace(/["\\\n\r]/g, '')}")`;
-      } catch (e) { console.warn('URL background login tidak valid.'); }
+        if (parsed.protocol !== 'https:') {
+          console.warn('URL background login harus menggunakan HTTPS.');
+          return;
+        }
+        const urlAman = parsed.href.replace(/["\\\n\r]/g, '');
+        const gambar = `linear-gradient(180deg,rgba(5,18,42,.10),rgba(5,18,42,.78)),url("${urlAman}")`;
+        panel.classList.add('has-custom-login-bg');
+        panel.style.setProperty('background-image', gambar, 'important');
+        panel.style.setProperty('background-size', 'cover', 'important');
+        panel.style.setProperty('background-position', 'center center', 'important');
+      } catch (e) {
+        console.warn('URL background login tidak valid.');
+      }
     }
 
     function muatBackgroundLogin() {
