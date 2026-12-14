@@ -411,6 +411,29 @@
     #login-screen{isolation:isolate;background:radial-gradient(ellipse at 12% 12%,rgba(255,255,255,.95),transparent 38%),linear-gradient(135deg,#dff3ff,#edf7ff 52%,#d8f1e6)}
     @media(max-width:760px){#login-screen{padding:12px!important;align-items:stretch!important}.login-split-shell{grid-template-columns:1fr;min-height:0;border-radius:24px}.login-visual{min-height:390px;padding:24px}.login-school-illustration{height:55%;top:1%;left:2%;width:96%}.login-visual-content{padding-top:205px}.login-visual-kicker{font-size:9px;padding:7px 10px;letter-spacing:.12em}.login-visual-title{font-size:1.75rem;line-height:1.05;margin:12px 0 8px}.login-visual-desc{font-size:12px;line-height:1.5;max-width:100%}.login-visual-content .text-blue-100\/75{color:#476d88!important;margin-top:12px!important}.login-form-panel{padding:28px 24px 32px}.login-brand-mark{width:60px;height:60px;margin-bottom:18px}.login-form-inner{max-width:440px}}
     @media(max-width:380px){.login-visual{min-height:360px;padding:20px}.login-visual-content{padding-top:190px}.login-visual-title{font-size:1.55rem}.login-visual-desc{max-width:100%}.login-form-panel{padding:24px 18px}}
+    /* Perapian khusus layar ponsel: ilustrasi di atas, identitas sekolah di bawah tanpa tumpang tindih */
+    @media(max-width:760px){
+      #login-screen{padding:10px!important;align-items:flex-start!important;min-height:100dvh!important}
+      .login-split-shell{width:100%!important;grid-template-columns:minmax(0,1fr)!important;min-height:0!important;border-radius:22px!important;overflow:hidden!important}
+      .login-visual{display:flex!important;position:relative!important;box-sizing:border-box!important;min-height:540px!important;height:auto!important;align-items:flex-end!important;justify-content:flex-start!important;padding:0 20px 24px!important;overflow:hidden!important;background-position:center top!important}
+      .login-school-illustration{position:absolute!important;top:0!important;left:3%!important;width:94%!important;height:46%!important;max-height:270px!important;right:auto!important;z-index:1!important;object-fit:contain!important}
+      .login-visual:before{background:linear-gradient(180deg,rgba(255,255,255,.02) 0%,rgba(255,255,255,.02) 38%,rgba(232,245,255,.78) 49%,rgba(232,245,255,.98) 100%)!important;z-index:2!important}
+      .login-visual-content{position:relative!important;z-index:3!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;width:100%!important;max-width:none!important;box-sizing:border-box!important;margin:0!important;padding:0!important;gap:0!important}
+      .login-visual-kicker{display:inline-flex!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;font-size:9px!important;line-height:1.25!important;letter-spacing:.10em!important;padding:7px 10px!important;margin:0 0 10px!important}
+      .login-visual-title{display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;font-size:clamp(1.65rem,7.2vw,2.15rem)!important;line-height:1.04!important;letter-spacing:-.035em!important;overflow-wrap:normal!important;word-break:normal!important;margin:0 0 9px!important}
+      .login-visual-desc{display:block!important;width:100%!important;max-width:100%!important;font-size:12px!important;line-height:1.45!important;margin:0!important}
+      .login-visual-content .text-blue-100\/75{display:block!important;color:#55748e!important;font-size:10px!important;line-height:1.35!important;margin:10px 0 0!important;letter-spacing:.045em!important}
+      .login-form-panel{padding:26px 22px 30px!important;border-left:0!important;border-top:1px solid #e2edfc!important}
+    }
+    @media(max-width:380px){
+      .login-visual{min-height:520px!important;padding:0 17px 21px!important}
+      .login-school-illustration{height:43%!important;max-height:230px!important;width:98%!important;left:1%!important}
+      .login-visual-kicker{font-size:8px!important;letter-spacing:.075em!important}
+      .login-visual-title{font-size:1.58rem!important;line-height:1.06!important}
+      .login-visual-desc{font-size:11px!important}
+      .login-form-panel{padding:23px 18px 27px!important}
+    }
+    @media(min-width:761px){.login-visual{align-items:flex-end!important}.login-visual-content{margin-top:auto!important}}
     /* Tema login putih-biru bersih: kontras lembut, panel form terang */
     .login-split-shell{
       background:#fff!important;border:1px solid #dbeafe!important;
